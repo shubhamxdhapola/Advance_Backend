@@ -1,7 +1,7 @@
 services:
-  nginx:
+  main-load-balancer:
     image: nginx
-    container_name: nginx
+    container_name: main-load-balancer
     ports:
       - 8080:80
     volumes:
@@ -19,9 +19,12 @@ services:
       - PORT=7000
       - GATEWAY_NAME=gateway1
     depends_on:
-      - auth
-      - order
-      - product
+      - auth1
+      - order1
+      - product1
+      - auth2
+      - order2
+      - product2
     
   gateway2:
     build: ./backend/gateway
@@ -32,30 +35,71 @@ services:
       - PORT=7000
       - GATEWAY_NAME=gateway2
     depends_on:
-      - auth
-      - order
-      - product
+      - auth1
+      - order1
+      - product1
+      - auth2
+      - order2
+      - product2
 
-  auth:
+  centralized-load-balancer:
+    image: nginx
+    container_name: centralized-load-balancer
+    ports:
+      - 8090:80
+    volumes:
+      - ./nginx/centralized.conf:/etc/nginx/nginx.conf
+
+  auth1:
     build: ./backend/services/auth
-    container_name: auth
+    container_name: auth1
     ports:
       - 8001:8000
     environment:
       - PORT=8000
-  
-  order:
-    build: ./backend/services/order
-    container_name: order
+      - SERVER_NUMBER=1
+
+  auth2:
+    build: ./backend/services/auth
+    container_name: auth2
     ports:
       - 8002:8000
     environment:
       - PORT=8000
-
-  product:
-    build: ./backend/services/product
-    container_name: product
+      - SERVER_NUMBER=2
+  
+  order1:
+    build: ./backend/services/order
+    container_name: order1
     ports:
       - 8003:8000
     environment:
       - PORT=8000
+      - SERVER_NUMBER=1
+
+  order2:
+    build: ./backend/services/order
+    container_name: order2
+    ports:
+      - 8004:8000
+    environment:
+      - PORT=8000
+      - SERVER_NUMBER=2
+
+  product1:
+    build: ./backend/services/product
+    container_name: product1
+    ports:
+      - 8005:8000
+    environment:
+      - PORT=8000
+      - SERVER_NUMBER=1
+
+  product2:
+    build: ./backend/services/product
+    container_name: product2
+    ports:
+      - 8006:8000
+    environment:
+      - PORT=8000
+      - SERVER_NUMBER=2
